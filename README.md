@@ -5,6 +5,7 @@ A Chrome extension (Manifest V3) that lets you bind keyboard shortcuts to specif
 ## Features
 
 - **Custom keybinds** — capture any key combination (with Ctrl/Alt/Shift/Meta modifiers) and map it to a timestamp in seconds.
+- **Per-video keybinds** — keybinds are scoped to the video they were created on (by video ID), so the same key can point to a different timestamp on each video.
 - **Optional labels** — name each keybind (e.g. "Intro end") for easier reference.
 - **Enable/disable toggle** — turn individual keybinds on or off without deleting them.
 - **On-page toast** — jumping to a timestamp shows a brief confirmation toast over the video.

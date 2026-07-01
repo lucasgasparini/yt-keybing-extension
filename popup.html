@@ -12,8 +12,8 @@
       --surface: #1a1a1a;
       --surface2: #242424;
       --border: #2e2e2e;
-      --accent: #ff4444;
-      --accent-dim: rgba(255, 68, 68, 0.15);
+      --accent: #fcbe03;
+      --accent-dim: rgba(252, 190, 3, 0.15);
       --text: #f0f0f0;
       --muted: #888;
       --radius: 8px;
@@ -27,7 +27,6 @@
       font-size: 13px;
     }
 
-    /* ── Header ── */
     .header {
       display: flex;
       align-items: center;
@@ -60,7 +59,36 @@
       margin-top: 1px;
     }
 
-    /* ── Binding list ── */
+    .list-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px 0;
+    }
+
+    .list-toolbar-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .clear-all-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 4px;
+      transition: color 0.15s;
+    }
+
+    .clear-all-btn:hover { color: var(--accent); }
+    .clear-all-btn:disabled { opacity: 0.4; cursor: default; }
+    .clear-all-btn:disabled:hover { color: var(--muted); }
+
     #bindings-list {
       padding: 10px 12px;
       display: flex;
@@ -79,7 +107,6 @@
       font-size: 12px;
     }
 
-    /* ── Binding row ── */
     .binding-row {
       display: grid;
       grid-template-columns: 1fr 72px auto auto;
@@ -153,7 +180,6 @@
     .icon-btn:hover { color: var(--text); background: var(--surface2); }
     .icon-btn.delete:hover { color: var(--accent); }
 
-    /* ── Add form ── */
     .add-section {
       border-top: 1px solid var(--border);
       padding: 12px;
@@ -218,7 +244,7 @@
       width: 100%;
       margin-top: 4px;
       background: var(--accent);
-      color: #fff;
+      color: #1a1a1a;
       border: none;
       border-radius: 6px;
       font-size: 13px;
@@ -232,13 +258,38 @@
     .add-btn:hover { opacity: 0.88; }
     .add-btn:active { transform: scale(0.98); }
 
+    .form-buttons {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .form-buttons .add-btn { width: auto; flex: 1; margin-top: 0; }
+
+    .cancel-btn {
+      display: none;
+      flex-shrink: 0;
+      background: none;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 14px;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .cancel-btn:hover { color: var(--text); border-color: #3e3e3e; }
+
+    .binding-row.editing { border-color: var(--accent); }
+
     .error {
       color: var(--accent);
       font-size: 11px;
       min-height: 14px;
     }
 
-    /* ── Scrollbar ── */
     #bindings-list::-webkit-scrollbar { width: 4px; }
     #bindings-list::-webkit-scrollbar-track { background: transparent; }
     #bindings-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
@@ -247,13 +298,19 @@
 <body>
 
   <div class="header">
-    <div class="header-icon">⏩</div>
+    <div class="header-icon">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22V2.8a.8.8 0 0 1 1.17-.71l11.38 5.69a.8.8 0 0 1 0 1.44L6 15.5" /></svg>
+    </div>
     <div>
       <h1>Timestamp Keybind</h1>
       <p>Jump to any point in a YouTube video</p>
     </div>
   </div>
 
+  <div class="list-toolbar" id="list-toolbar">
+    <span class="list-toolbar-title">Keybinds for this video</span>
+    <button class="clear-all-btn" id="clear-all-btn">Clear All</button>
+  </div>
   <div id="bindings-list"></div>
 
   <div class="add-section">
@@ -266,8 +323,8 @@
 
       <div class="two-col">
         <div class="field">
-          <label for="time-input">Timestamp (seconds)</label>
-          <input type="number" id="time-input" placeholder="e.g. 90" min="0" step="1" />
+          <label for="time-input">Timestamp (MM:SS)</label>
+          <input type="text" id="time-input" placeholder="e.g. 1:30" />
         </div>
         <div class="field">
           <label for="label-input">Label (optional)</label>
@@ -276,7 +333,10 @@
       </div>
 
       <p class="error" id="error-msg"></p>
-      <button class="add-btn" id="add-btn">Add Keybind</button>
+      <div class="form-buttons">
+        <button class="add-btn" id="add-btn">Add Keybind</button>
+        <button class="cancel-btn" id="cancel-btn">Cancel</button>
+      </div>
     </div>
   </div>
 

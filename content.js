@@ -1,25 +1,41 @@
-// YouTube Timestamp Keybind — content script
-// Runs on every YouTube page and seeks the video when the configured key is pressed.
-
 let bindings = [];
 
-// Load bindings from storage and listen for updates
+function getVideoId() {
+  try {
+    return new URL(location.href).searchParams.get("v");
+  } catch {
+    return null;
+  }
+}
+
+let currentVideoId = getVideoId();
+
 function loadBindings() {
-  chrome.storage.sync.get({ bindings: [] }, (result) => {
-    bindings = result.bindings || [];
+  chrome.storage.sync.get({ bindingsByVideo: {}, bindings: [] }, (result) => {
+    const perVideo = currentVideoId && result.bindingsByVideo[currentVideoId];
+    bindings = perVideo || result.bindings || [];
   });
 }
 
 loadBindings();
 
-// Re-load whenever the popup saves new settings
 chrome.storage.onChanged.addListener((changes) => {
-  if (changes.bindings) {
-    bindings = changes.bindings.newValue || [];
+  if (changes.bindingsByVideo || changes.bindings) {
+    loadBindings();
   }
 });
 
-// Normalise a raw key string into the canonical format we store
+function handleNavigation() {
+  const videoId = getVideoId();
+  if (videoId !== currentVideoId) {
+    currentVideoId = videoId;
+    loadBindings();
+  }
+}
+
+window.addEventListener("yt-navigate-finish", handleNavigation);
+window.addEventListener("popstate", handleNavigation);
+
 function normaliseKey(event) {
   const parts = [];
   if (event.ctrlKey) parts.push("Ctrl");
@@ -28,7 +44,6 @@ function normaliseKey(event) {
   if (event.metaKey) parts.push("Meta");
 
   const key = event.key;
-  // Ignore bare modifier presses
   if (["Control", "Alt", "Shift", "Meta"].includes(key)) return null;
 
   parts.push(key === " " ? "Space" : key);
@@ -38,7 +53,6 @@ function normaliseKey(event) {
 document.addEventListener(
   "keydown",
   (event) => {
-    // Don't fire when the user is typing in a text field
     const tag = document.activeElement?.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA" || document.activeElement?.isContentEditable) {
       return;
@@ -60,10 +74,8 @@ document.addEventListener(
 
     showToast(`⏩ Jumped to ${formatTime(match.time)}${match.label ? ` — ${match.label}` : ""}`);
   },
-  true // capture phase so we beat YouTube's own listeners
+  true
 );
-
-// ─── Toast notification ───────────────────────────────────────────────────────
 
 function formatTime(seconds) {
   const m = Math.floor(seconds / 60);
@@ -72,7 +84,6 @@ function formatTime(seconds) {
 }
 
 function showToast(message) {
-  // Remove any existing toast
   document.getElementById("ytk-toast")?.remove();
 
   const toast = document.createElement("div");
