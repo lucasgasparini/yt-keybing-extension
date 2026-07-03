@@ -3,7 +3,7 @@
   "name": "YouTube Timestamp Keybind",
   "version": "1.0.0",
   "description": "Bind a key to jump to a specific timestamp in any YouTube video.",
-  "permissions": ["storage", "activeTab", "scripting"],
+  "permissions": ["storage", "activeTab"],
   "host_permissions": ["https://www.youtube.com/*"],
   "action": {
     "default_popup": "popup.html",
